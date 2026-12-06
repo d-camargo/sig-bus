@@ -1,0 +1,33 @@
+name: cnefe-release
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Só imprimir a issue, sem abrir
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar o DuckDB (só para conferir o esquema)
+        run: pip install 'duckdb>=1.1,<2'
+
+      - name: Verificar release do CNEFE
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/verificar_release_cnefe.py ${{ inputs.dry_run && '--dry-run' || '' }}
