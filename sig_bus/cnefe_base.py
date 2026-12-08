@@ -90,7 +90,7 @@ def _resolver_duckdb(duckdb=None):
     return _duckdb
 
 
-def construir_base(estado, municipio, destino, duckdb=None, progresso=None):
+def construir_base(estado, municipio, destino, duckdb=None, progresso=None, release=DATA_RELEASE):
     """Gera a base SQLite de um município a partir dos parquets do CNEFE.
 
     Lê só os *row groups* que interessam — os parquets estão ordenados por
@@ -102,6 +102,7 @@ def construir_base(estado, municipio, destino, duckdb=None, progresso=None):
     :param destino: caminho do arquivo `.sqlite` a criar; não pode existir.
     :param duckdb: módulo `duckdb` injetado (decisão 166). `None` tenta importar.
     :param progresso: callable opcional que recebe uma linha de texto.
+    :param release: release dos parquets padronizados (padrão `DATA_RELEASE`).
     :return: dicionário de procedência, igual ao de `descrever_base`.
     :raises DuckDbAusente: sem DuckDB disponível.
     :raises BaseInvalida: destino já existente ou município sem endereço nenhum.
@@ -143,7 +144,7 @@ def construir_base(estado, municipio, destino, duckdb=None, progresso=None):
                 "CREATE TABLE destino.{tabela} AS "
                 "SELECT {colunas} FROM read_parquet(?) "
                 "WHERE estado = ? AND municipio = ?".format(tabela=tabela, colunas=colunas),
-                [url_parquet(tabela), uf, mun],
+                [url_parquet(tabela, release), uf, mun],
             )
     finally:
         con.close()
@@ -160,7 +161,7 @@ def construir_base(estado, municipio, destino, duckdb=None, progresso=None):
             [
                 ("estado", uf),
                 ("municipio", mun),
-                ("data_release", DATA_RELEASE),
+                ("data_release", release),
                 ("gerado_em", datetime.now().isoformat(timespec="seconds")),
                 ("versao_esquema", str(VERSAO_ESQUEMA)),
             ],

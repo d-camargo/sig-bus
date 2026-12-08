@@ -25,7 +25,9 @@ repository=https://github.com/d-camargo/sig-bus
 # Recommended items:
 
 hasProcessingProvider=no
-# changelog=
+changelog=
+  unreleased
+  - [patch] CNEFE: construir_base aceita a release dos dados e scripts/comparar_releases_cnefe.py compara duas releases antes da troca (decisão 174)
 
 # Tags are comma separated with spaces allowed
 tags=python, gtfs, transporte público, demanda, sig
