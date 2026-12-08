@@ -135,12 +135,12 @@ class _DuckDbQueQuebraSeUsado(object):
 
 class TestConstruirBaseComFakeDuckDb(unittest.TestCase):
 
-    def _construir(self):
+    def _construir(self, **kwargs):
         tmp = tempfile.TemporaryDirectory()
         destino = os.path.join(tmp.name, "cnefe_bh.sqlite")
         fake_con = _FakeCon(destino)
         resultado = construir_base(
-            "MG", "Belo Horizonte", destino, duckdb=_FakeDuckDb(fake_con)
+            "MG", "Belo Horizonte", destino, duckdb=_FakeDuckDb(fake_con), **kwargs
         )
         return tmp, destino, fake_con, resultado
 
@@ -183,6 +183,42 @@ class TestConstruirBaseComFakeDuckDb(unittest.TestCase):
             self.assertEqual(resultado["estado"], "MG")
             self.assertEqual(resultado["data_release"], "v0.4.1")
             self.assertEqual(resultado["versao_esquema"], "1")
+        finally:
+            tmp.cleanup()
+
+    def test_release_padrao_usa_data_release_em_urls_e_metadata(self):
+        tmp, destino, fake_con, resultado = self._construir()
+        try:
+            urls = {
+                sql.split("CREATE TABLE destino.", 1)[1].split(" ", 1)[0]: params[0]
+                for sql, params in fake_con.sqls
+                if sql.startswith("CREATE TABLE destino.")
+            }
+            self.assertEqual(set(urls), set(TABELAS_PARQUET))
+            for tabela in TABELAS_PARQUET:
+                self.assertEqual(urls[tabela], url_parquet(tabela))
+                self.assertIn("/v0.4.1/", urls[tabela])
+            self.assertEqual(resultado["data_release"], "v0.4.1")
+            self.assertEqual(descrever_base(destino)["data_release"], "v0.4.1")
+        finally:
+            tmp.cleanup()
+
+    def test_release_explicitada_vai_para_urls_e_metadata(self):
+        tmp, destino, fake_con, resultado = self._construir(release="v0.5.0")
+        try:
+            urls = {
+                sql.split("CREATE TABLE destino.", 1)[1].split(" ", 1)[0]: params[0]
+                for sql, params in fake_con.sqls
+                if sql.startswith("CREATE TABLE destino.")
+            }
+            self.assertEqual(set(urls), set(TABELAS_PARQUET))
+            for tabela, arquivo in TABELAS_PARQUET.items():
+                self.assertTrue(
+                    urls[tabela].endswith("/v0.5.0/{}.parquet".format(arquivo)),
+                    msg="URL inesperada para {}: {}".format(tabela, urls[tabela]),
+                )
+            self.assertEqual(resultado["data_release"], "v0.5.0")
+            self.assertEqual(descrever_base(destino)["data_release"], "v0.5.0")
         finally:
             tmp.cleanup()
 
