@@ -4224,7 +4224,7 @@ class SigBusDialog(QtWidgets.QDialog, FORM_CLASS):
             set_cnefe_habilitado,
             pasta_padrao_bases,
         )
-        from sig_bus.cnefe_base import BaseInvalida, descrever_base
+        from sig_bus.cnefe_base import BaseInvalida, DATA_RELEASE, descrever_base
 
         dialog = QtWidgets.QDialog(self)
         dialog.setWindowTitle("Configuração de Geocodificação")
@@ -4298,13 +4298,19 @@ class SigBusDialog(QtWidgets.QDialog, FORM_CLASS):
             except BaseInvalida as exc:
                 lbl_cnefe_status.setText("<b>Base recusada:</b> {}".format(exc))
                 return
-            lbl_cnefe_status.setText(
+            texto = (
                 "{}/{} — {} endereços e {} vias. Dados {}, gerada em {} "
                 "({:.1f} MB).".format(
                     info.get("municipio", ""), info.get("estado", ""),
                     info.get("enderecos", 0), info.get("logradouros", 0),
                     info.get("data_release", ""), info.get("gerado_em", ""),
                     info.get("tamanho_bytes", 0) / (1024.0 * 1024.0)))
+            if info.get("desatualizada"):
+                texto += (
+                    "<br>Há dados mais novos do IBGE/Ipea ({}): "
+                    "gere a base de novo para usá-los.".format(DATA_RELEASE)
+                )
+            lbl_cnefe_status.setText(texto)
 
         def _selecionar_cnefe():
             inicial = input_cnefe.text().strip() or pasta_padrao_bases()

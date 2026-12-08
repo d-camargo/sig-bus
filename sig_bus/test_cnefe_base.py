@@ -238,7 +238,7 @@ class TestConstruirBaseRecusaDestinoExistente(unittest.TestCase):
                 )
 
 
-def _montar_base_valida(caminho, versao_esquema="1"):
+def _montar_base_valida(caminho, versao_esquema="1", data_release="v0.5.0"):
     """Monta uma base SQLite mínima e válida à mão, sem duckdb nenhum."""
     conn = sqlite3.connect(caminho)
     conn.execute(
@@ -265,15 +265,17 @@ def _montar_base_valida(caminho, versao_esquema="1"):
         ("MG", "BELO HORIZONTE", "RUA TESTE", "CENTRO", -19.9, -43.9, 5.0, 3, "RUA TESTE"),
     )
     conn.execute("CREATE TABLE metadata (chave TEXT PRIMARY KEY, valor TEXT)")
+    metadados = [
+        ("estado", "MG"),
+        ("municipio", "BELO HORIZONTE"),
+        ("gerado_em", "2026-08-20T10:00:00"),
+        ("versao_esquema", versao_esquema),
+    ]
+    if data_release is not None:
+        metadados.append(("data_release", data_release))
     conn.executemany(
         "INSERT INTO metadata (chave, valor) VALUES (?, ?)",
-        [
-            ("estado", "MG"),
-            ("municipio", "BELO HORIZONTE"),
-            ("data_release", "v0.5.0"),
-            ("gerado_em", "2026-08-20T10:00:00"),
-            ("versao_esquema", versao_esquema),
-        ],
+        metadados,
     )
     conn.commit()
     conn.close()
@@ -295,6 +297,27 @@ class TestDescreverBase(unittest.TestCase):
             self.assertEqual(info["data_release"], "v0.5.0")
             self.assertEqual(info["versao_esquema"], "1")
             self.assertGreater(info["tamanho_bytes"], 0)
+            self.assertIs(info["desatualizada"], False)
+
+    def test_base_com_data_release_antiga_marca_desatualizada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            caminho = os.path.join(tmp, "cnefe_antiga.sqlite")
+            _montar_base_valida(caminho, data_release="v0.4.1")
+
+            info = descrever_base(caminho)
+
+            self.assertEqual(info["data_release"], "v0.4.1")
+            self.assertIs(info["desatualizada"], True)
+
+    def test_base_sem_data_release_na_metadata_marca_desatualizada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            caminho = os.path.join(tmp, "cnefe_sem_release.sqlite")
+            _montar_base_valida(caminho, data_release=None)
+
+            info = descrever_base(caminho)
+
+            self.assertNotIn("data_release", info)
+            self.assertIs(info["desatualizada"], True)
 
     def test_sem_tabela_metadata_levanta_citando_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:

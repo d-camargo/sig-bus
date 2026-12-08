@@ -12,7 +12,7 @@ import unittest
 
 sys.path.insert(0, '/home/diego/projects/sig-bus')
 
-from sig_bus.cnefe_base import VERSAO_ESQUEMA
+from sig_bus.cnefe_base import VERSAO_ESQUEMA, descrever_base
 from sig_bus.cnefe_geocoder import CnefeGeocoder
 
 
@@ -223,6 +223,17 @@ class TestCacheDeConexao(_BaseFabricada):
 
         CnefeGeocoder.esquecer(self.base)
         self.assertNotIn(self.base, CnefeGeocoder._conexoes)
+
+
+class TestBaseDesatualizadaContinuaFuncionando(_BaseFabricada):
+    """Base de release anterior é sinalizada como desatualizada, mas nunca recusada."""
+
+    def test_base_desatualizada_ainda_geocodifica(self):
+        self.assertIs(descrever_base(self.base)["desatualizada"], True)
+
+        r = self.geocode("Avenida Amazonas, 1020, Centro")
+        self.assertEqual(len(r), 1)
+        self.assertEqual(r[0]["provider"], "cnefe")
 
 
 if __name__ == '__main__':

@@ -233,8 +233,13 @@ def abrir_base(caminho):
 def descrever_base(caminho):
     """Procedência da base, para o diálogo de configuração exibir (decisão 172).
 
+    `abrir_base` não recusa base antiga: uma base gerada com release anterior
+    continua válida, e `desatualizada` apenas sinaliza que há dados mais novos.
+
     :return: dict com `estado`, `municipio`, `data_release`, `gerado_em`,
-        `versao_esquema`, `enderecos`, `logradouros` e `tamanho_bytes`.
+        `versao_esquema`, `enderecos`, `logradouros`, `tamanho_bytes` e
+        `desatualizada` (`True` quando `data_release` difere de `DATA_RELEASE`
+        ou está ausente na metadata).
     :raises BaseInvalida: mesmas condições de `abrir_base`.
     """
     conn = abrir_base(caminho)
@@ -247,4 +252,5 @@ def descrever_base(caminho):
     finally:
         conn.close()
     info["tamanho_bytes"] = os.path.getsize(caminho)
+    info["desatualizada"] = info.get("data_release") != DATA_RELEASE
     return info

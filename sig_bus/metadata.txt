@@ -27,6 +27,7 @@ repository=https://github.com/d-camargo/sig-bus
 hasProcessingProvider=no
 changelog=
   unreleased
+  - [minor] CNEFE: o diálogo de configuração avisa quando a base local foi gerada com release antiga dos dados (descrever_base devolve "desatualizada"); a base antiga continua sendo usada (decisão 175)
   - [patch] CNEFE: construir_base aceita a release dos dados e scripts/comparar_releases_cnefe.py compara duas releases antes da troca (decisão 174)
   - [patch] CNEFE: base local passa a usar a release v0.5.0 dos dados do Ipea (padronização pelo enderecobr 0.6.1, ~30% menor); VERSAO_ESQUEMA não muda (decisão 175)
 
