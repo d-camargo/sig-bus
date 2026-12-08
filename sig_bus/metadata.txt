@@ -28,6 +28,7 @@ hasProcessingProvider=no
 changelog=
   unreleased
   - [patch] CNEFE: construir_base aceita a release dos dados e scripts/comparar_releases_cnefe.py compara duas releases antes da troca (decisão 174)
+  - [patch] CNEFE: base local passa a usar a release v0.5.0 dos dados do Ipea (padronização pelo enderecobr 0.6.1, ~30% menor); VERSAO_ESQUEMA não muda (decisão 175)
 
 # Tags are comma separated with spaces allowed
 tags=python, gtfs, transporte público, demanda, sig

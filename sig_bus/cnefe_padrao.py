@@ -13,7 +13,7 @@ responsabilidades opostas, por isso módulo separado — misturar as duas
 quebraria o `normalizar_logradouro` de que a decisão 59 depende.
 
 Formato de tabela e nomenclatura reaproveitados do `geocodebr` (Ipea/ITpS,
-licença MIT, `R/utils.R`); os dados são do CNEFE/IBGE, dado aberto.
+licença MIT, `r-package/R/utils.R`); os dados são do CNEFE/IBGE, dado aberto.
 
 Não importa Qt nem QGIS.
 """

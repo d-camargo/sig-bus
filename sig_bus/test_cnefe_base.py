@@ -36,11 +36,11 @@ except ImportError:
 
 
 class TestConstantesEUrlParquet(unittest.TestCase):
-    """Espelham `data_release` de `geocodebr/R/cache.R` (decisão 165) — se estes
+    """Espelham `data_release` de `geocodebr/r-package/R/cache.R` (decisão 165) — se estes
     valores mudarem sem querer, todo mundo baixa a URL errada em silêncio."""
 
     def test_data_release(self):
-        self.assertEqual(DATA_RELEASE, "v0.4.1")
+        self.assertEqual(DATA_RELEASE, "v0.5.0")
 
     def test_versao_esquema(self):
         self.assertEqual(VERSAO_ESQUEMA, 1)
@@ -59,7 +59,7 @@ class TestConstantesEUrlParquet(unittest.TestCase):
         self.assertTrue(
             url.startswith("https://github.com/ipeaGIT/padronizacao_cnefe/releases/download/")
         )
-        self.assertTrue(url.endswith("/v0.4.1/municipio_logradouro_numero_localidade.parquet"))
+        self.assertTrue(url.endswith("/v0.5.0/municipio_logradouro_numero_localidade.parquet"))
 
 
 class TestDuckDbAusente(unittest.TestCase):
@@ -181,7 +181,7 @@ class TestConstruirBaseComFakeDuckDb(unittest.TestCase):
         try:
             self.assertEqual(resultado["municipio"], "BELO HORIZONTE")
             self.assertEqual(resultado["estado"], "MG")
-            self.assertEqual(resultado["data_release"], "v0.4.1")
+            self.assertEqual(resultado["data_release"], "v0.5.0")
             self.assertEqual(resultado["versao_esquema"], "1")
         finally:
             tmp.cleanup()
@@ -197,9 +197,9 @@ class TestConstruirBaseComFakeDuckDb(unittest.TestCase):
             self.assertEqual(set(urls), set(TABELAS_PARQUET))
             for tabela in TABELAS_PARQUET:
                 self.assertEqual(urls[tabela], url_parquet(tabela))
-                self.assertIn("/v0.4.1/", urls[tabela])
-            self.assertEqual(resultado["data_release"], "v0.4.1")
-            self.assertEqual(descrever_base(destino)["data_release"], "v0.4.1")
+                self.assertIn("/v0.5.0/", urls[tabela])
+            self.assertEqual(resultado["data_release"], "v0.5.0")
+            self.assertEqual(descrever_base(destino)["data_release"], "v0.5.0")
         finally:
             tmp.cleanup()
 
@@ -270,7 +270,7 @@ def _montar_base_valida(caminho, versao_esquema="1"):
         [
             ("estado", "MG"),
             ("municipio", "BELO HORIZONTE"),
-            ("data_release", "v0.4.1"),
+            ("data_release", "v0.5.0"),
             ("gerado_em", "2026-08-20T10:00:00"),
             ("versao_esquema", versao_esquema),
         ],
@@ -292,7 +292,7 @@ class TestDescreverBase(unittest.TestCase):
             self.assertEqual(info["logradouros"], 1)
             self.assertEqual(info["estado"], "MG")
             self.assertEqual(info["municipio"], "BELO HORIZONTE")
-            self.assertEqual(info["data_release"], "v0.4.1")
+            self.assertEqual(info["data_release"], "v0.5.0")
             self.assertEqual(info["versao_esquema"], "1")
             self.assertGreater(info["tamanho_bytes"], 0)
 

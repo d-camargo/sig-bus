@@ -2,7 +2,7 @@
 """Contrato e construção da base local de endereços do CNEFE (decisões 165-167, 172).
 
 A base é **local, por município, em SQLite**. O conjunto completo do CNEFE
-padronizado pesa ~1,5 GB em parquet — inviável embutir ou baixar dentro do
+padronizado pesa ~1,9 GB em parquet — inviável embutir ou baixar dentro do
 QGIS. Mas o SIG-Bus é naturalmente um feed, um município: a base de Belo
 Horizonte inteira sai em ~10 s e ocupa 44 MB com índice, e é lida pelo
 `sqlite3` da biblioteca padrão.
@@ -30,8 +30,8 @@ from .cnefe_padrao import normalizar_municipio, normalizar_uf
 
 
 #: Release dos parquets padronizados, espelhando `data_release` de
-#: `geocodebr/R/cache.R`. Subir aqui quando o Ipea publicar release novo.
-DATA_RELEASE = "v0.4.1"
+#: `geocodebr/r-package/R/cache.R`. Subir aqui quando o Ipea publicar release novo.
+DATA_RELEASE = "v0.5.0"
 
 #: Versão do esquema gravado pelo `construir_base`. Base com versão diferente
 #: é recusada com mensagem clara em vez de dar erro de SQL.
@@ -95,7 +95,7 @@ def construir_base(estado, municipio, destino, duckdb=None, progresso=None, rele
 
     Lê só os *row groups* que interessam — os parquets estão ordenados por
     estado/município, então o filtro desce ao arquivo remoto em vez de baixar
-    1,5 GB.
+    ~1,9 GB.
 
     :param estado: UF, por extenso ou sigla (`MG`, `Minas Gerais`).
     :param municipio: nome do município (`Belo Horizonte`).
