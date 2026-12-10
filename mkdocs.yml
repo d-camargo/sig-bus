@@ -54,6 +54,7 @@ nav:
       - Construir um GTFS: guias/construir-gtfs.md
       - Editar um GTFS: guias/editar-gtfs.md
       - Paradas por CSV: guias/paradas-csv.md
+      - Base do CNEFE: guias/base-cnefe.md
   - Referência:
       - Funcionalidades: referencia/funcionalidades.md
       - Método de alocação: referencia/metodo.md

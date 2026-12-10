@@ -26,6 +26,7 @@ MAPA = {
     'sig_bus/GUIA_CONSTRUIR_GTFS.md': 'guias/construir-gtfs.md',
     'sig_bus/GUIA_EDICAO_GTFS.md': 'guias/editar-gtfs.md',
     'sig_bus/MODELO_PARADAS_CSV.md': 'guias/paradas-csv.md',
+    'sig_bus/GUIA_BASE_CNEFE.md': 'guias/base-cnefe.md',
     'sig_bus/DOCUMENTACAO.md': 'referencia/funcionalidades.md',
     'sig_bus/METHODS.md': 'referencia/metodo.md',
     'sig_bus/DIAGRAMA_BLOCOS.md': 'referencia/diagrama-de-blocos.md',
