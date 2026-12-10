@@ -13,6 +13,11 @@ Developed as part of the undergraduate research project PIBIC DPPG 113/2021.
 The GTFS reader is **built-in** (`gtfs_reader.py`), adapted from the *GTFS Loader*
 plugin by CTU GeoForAll Lab (GPL v2+). No external plugin is required.
 
+The optional local address geocoding for Brazil uses standardised CNEFE data
+from [`geocodebr`](https://github.com/ipeaGIT/geocodebr) and
+[`padronizacao_cnefe`](https://github.com/ipeaGIT/padronizacao_cnefe)
+(Ipea/ITpS, MIT licence), built on open data from CNEFE/IBGE.
+
 ### Demand analysis
 
 - **Check GTFS:** validates the `.zip` feed and synthesises `calendar.txt` from
@@ -40,7 +45,7 @@ plugin by CTU GeoForAll Lab (GPL v2+). No external plugin is required.
 
 - **Build GTFS:** creates a GTFS feed from scratch via an interactive assistant (see [sig_bus/GUIA_CONSTRUIR_GTFS.md](sig_bus/GUIA_CONSTRUIR_GTFS.md)):
   - **Agency and Routes:** define the transit operator and route details.
-  - **Geocoded Stops:** search stop addresses through a geocoding cascade — Google (optional, requires an API key) → Nominatim → Photon → an Overpass-based street-name corrector — showing a status label with the source (`✓ localizado (Nominatim)`, `✓ localizado (via: <real name> — OSM)`); addresses follow a suggested pattern (`Street, Number - Neighborhood`). An address that isn't found never blocks the flow.
+  - **Geocoded Stops:** search stop addresses through a geocoding cascade — Google (optional, requires an API key) → Nominatim → Photon → an Overpass-based street-name corrector — showing a status label with the source (`✓ localizado (Nominatim)`, `✓ localizado (via: <real name> — OSM)`); addresses follow a suggested pattern (`Street, Number - Neighborhood`). For Brazilian addresses, the lookup can first query an optional local CNEFE base (offline, no API key, with a declared deviation `± N m`; see [sig_bus/GUIA_BASE_CNEFE.md](sig_bus/GUIA_BASE_CNEFE.md)). An address that isn't found never blocks the flow.
   - **Batch Import:** load stops via CSV (see [sig_bus/MODELO_PARADAS_CSV.md](sig_bus/MODELO_PARADAS_CSV.md)).
   - **Mark on the Map:** click directly on the canvas to place a stop, for rural points without a geocodable address.
   - **Sequence:** arrange the stops in the correct visiting order.
@@ -73,6 +78,7 @@ The same documentation is browsable at **<https://sigbus.dcamargo.com.br>**. The
 | [`sig_bus/DIAGRAMA_BLOCOS.md`](sig_bus/DIAGRAMA_BLOCOS.md) | How to read the Block Diagram, its two modes, and the block inference (PT-BR) |
 | [`sig_bus/GUIA_CONSTRUIR_GTFS.md`](sig_bus/GUIA_CONSTRUIR_GTFS.md) | Step-by-step of the "Build GTFS" wizard (PT-BR) |
 | [`sig_bus/GUIA_EDICAO_GTFS.md`](sig_bus/GUIA_EDICAO_GTFS.md) | Step-by-step of the "Edit GTFS" tab and its common errors (PT-BR) |
+| [`sig_bus/GUIA_BASE_CNEFE.md`](sig_bus/GUIA_BASE_CNEFE.md) | How to generate and use the local CNEFE address base for geocoding stops (PT-BR) |
 | [`sig_bus/MODELO_PARADAS_CSV.md`](sig_bus/MODELO_PARADAS_CSV.md) | Column layout of the CSV for batch stop import (PT-BR) |
 | [`sig_bus/ARQUITETURA_CONSTRUIR_GTFS.md`](sig_bus/ARQUITETURA_CONSTRUIR_GTFS.md) | Internal design of GTFS creation (PT-BR) |
 | [`sig_bus/ARQUITETURA_EDICAO_GTFS.md`](sig_bus/ARQUITETURA_EDICAO_GTFS.md) | Internal design of GTFS editing (PT-BR) |
@@ -158,6 +164,11 @@ exactly as before — nothing to set up.
   back to the OSM cascade; `osm` ignores any key and uses the OSM cascade only.
 - The key is **never** written to `feed_edit.gpkg` (which is shared) and never
   reaches the QGIS log — every logged URL is redacted to `key=***`.
+- **Local CNEFE address base (optional, Brazil):** configured in the same
+  dialog (*Base de endereços do Brasil (CNEFE/IPEA)* section), pointing to a
+  per-municipality `.sqlite` file stored only in `QSettings`. DuckDB is only
+  needed to generate the base; querying it uses Python's built-in `sqlite3`
+  (see [`sig_bus/GUIA_BASE_CNEFE.md`](sig_bus/GUIA_BASE_CNEFE.md)).
 
 ## Workflow
 
@@ -255,6 +266,12 @@ O leitor de GTFS é **embutido** (`gtfs_reader.py`), adaptado do plugin
 *GTFS Loader* do CTU GeoForAll Lab (GPL v2+). Nenhum plugin externo é
 necessário.
 
+A geocodificação local opcional de endereços no Brasil usa os dados
+padronizados do CNEFE dos projetos
+[`geocodebr`](https://github.com/ipeaGIT/geocodebr) e
+[`padronizacao_cnefe`](https://github.com/ipeaGIT/padronizacao_cnefe)
+(Ipea/ITpS, licença MIT), baseados em dados abertos do CNEFE/IBGE.
+
 ### Análise de demanda
 
 - **Verificar GTFS:** valida o `.zip` e sintetiza `calendar.txt` a partir de
@@ -282,7 +299,7 @@ necessário.
 
 - **Construir GTFS:** permite criar um feed GTFS do zero por meio de um assistente interativo (veja [sig_bus/GUIA_CONSTRUIR_GTFS.md](sig_bus/GUIA_CONSTRUIR_GTFS.md)):
   - **Agência e Rotas:** defina a operadora de transporte e os detalhes da linha.
-  - **Paradas Geocodificadas:** busca o endereço da parada por uma cascata de geocodificação — Google (opcional, com chave de API) → Nominatim → Photon → corretor de nomes de rua via Overpass — mostrando um rótulo de status com a procedência (`✓ localizado (Nominatim)`, `✓ localizado (via: <nome real> — OSM)`); os endereços seguem um padrão sugerido (`Logradouro, Número - Bairro`). Um endereço não encontrado nunca bloqueia o fluxo.
+  - **Paradas Geocodificadas:** busca o endereço da parada por uma cascata de geocodificação — Google (opcional, com chave de API) → Nominatim → Photon → corretor de nomes de rua via Overpass — mostrando um rótulo de status com a procedência (`✓ localizado (Nominatim)`, `✓ localizado (via: <nome real> — OSM)`); os endereços seguem um padrão sugerido (`Logradouro, Número - Bairro`). Para endereços brasileiros, a busca pode consultar antes uma base local opcional do CNEFE (offline, sem chave de API e com desvio declarado `± N m`; veja [sig_bus/GUIA_BASE_CNEFE.md](sig_bus/GUIA_BASE_CNEFE.md)). Um endereço não encontrado nunca bloqueia o fluxo.
   - **Importação em Lote:** carregue paradas via arquivo CSV (veja o guia do modelo em [sig_bus/MODELO_PARADAS_CSV.md](sig_bus/MODELO_PARADAS_CSV.md)).
   - **Marcação no Mapa:** clique diretamente no canvas para posicionar uma parada, para pontos rurais sem endereço geocodificável.
   - **Sequência:** ordene as paradas no trajeto da linha.
@@ -315,6 +332,7 @@ A mesma documentação está navegável em **<https://sigbus.dcamargo.com.br>**.
 | [`sig_bus/DIAGRAMA_BLOCOS.md`](sig_bus/DIAGRAMA_BLOCOS.md) | Como ler o Diagrama de Blocos, seus dois modos e a inferência de blocos (PT-BR) |
 | [`sig_bus/GUIA_CONSTRUIR_GTFS.md`](sig_bus/GUIA_CONSTRUIR_GTFS.md) | Passo a passo do assistente "Construir GTFS" (PT-BR) |
 | [`sig_bus/GUIA_EDICAO_GTFS.md`](sig_bus/GUIA_EDICAO_GTFS.md) | Passo a passo da aba "Edição GTFS" e seus erros comuns (PT-BR) |
+| [`sig_bus/GUIA_BASE_CNEFE.md`](sig_bus/GUIA_BASE_CNEFE.md) | Como gerar e usar a base local de endereços do CNEFE na geocodificação de paradas (PT-BR) |
 | [`sig_bus/MODELO_PARADAS_CSV.md`](sig_bus/MODELO_PARADAS_CSV.md) | Formato das colunas do CSV de importação de paradas em lote (PT-BR) |
 | [`sig_bus/ARQUITETURA_CONSTRUIR_GTFS.md`](sig_bus/ARQUITETURA_CONSTRUIR_GTFS.md) | Desenho interno da criação de GTFS (PT-BR) |
 | [`sig_bus/ARQUITETURA_EDICAO_GTFS.md`](sig_bus/ARQUITETURA_EDICAO_GTFS.md) | Desenho interno da edição de GTFS (PT-BR) |
@@ -401,6 +419,11 @@ continua funcionando igual — não há nada a preparar.
   cai para a cascata OSM; `osm` ignora qualquer chave e usa só a cascata OSM.
 - A chave **nunca** é gravada no `feed_edit.gpkg` (que é compartilhado) nem
   chega ao log do QGIS — toda URL registrada é redigida para `key=***`.
+- **Base local de endereços do CNEFE (opcional, Brasil):** configurada no mesmo
+  diálogo (seção *Base de endereços do Brasil (CNEFE/IPEA)*), apontando para um
+  arquivo `.sqlite` por município guardado apenas no `QSettings`. O DuckDB só é
+  necessário para gerar a base; consultá-la usa o `sqlite3` nativo do Python
+  (veja [`sig_bus/GUIA_BASE_CNEFE.md`](sig_bus/GUIA_BASE_CNEFE.md)).
 
 ## Fluxo de Uso
 

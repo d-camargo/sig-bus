@@ -5,7 +5,7 @@
 **Version:** 0.2  
 **Author:** Diego Camargo  
 **Project:** PIBIC DPPG 113/2021  
-**Last updated:** 2026-05-29
+**Last updated:** 2026-12-10
 
 ---
 
@@ -32,6 +32,33 @@ along route alignments.
 
 The GTFS reader is built into the plugin (`gtfs_reader.py`), adapted from the
 *GTFS Loader* plugin by CTU GeoForAll Lab (GPL v2+). No external plugin is required.
+
+### Stop geocoding and the CNEFE local base
+
+When creating feeds in the **Build GTFS** wizard, stop addresses are resolved
+through a geocoding cascade: **Google Geocoding API** (optional, requires an API
+key) → **Nominatim** (OpenStreetMap) → **Photon** (Komoot) → an **Overpass-based
+street-name corrector**.
+
+For **Brazilian addresses**, the lookup can first query an optional **local CNEFE
+address base** (a per-municipality `.sqlite` file configured in *Configure
+geocoding…* and stored only in QGIS `QSettings`). The local base is used only
+when enabled, the agency country is Brazil (`Brasil`, `Brazil`, `BR`, or blank),
+and its municipality and state match the agency configuration — non-Brazilian
+addresses and feeds without a matching base skip straight to the online cascade.
+It runs offline with no API key, reports a declared spatial deviation (`± N m`),
+resolves numbered matches immediately without network calls, and keeps
+street-centroid matches as a fallback if online providers find nothing. The
+base is generated in *Configure geocoding… → Base de endereços do Brasil
+(CNEFE/IPEA) → Gerar base do município…* or with
+`scripts/preparar_base_cnefe.py`; DuckDB is only needed to generate it. For
+accuracy tiers and limitations, see
+[GUIA_BASE_CNEFE.md](GUIA_BASE_CNEFE.md) (PT-BR).
+
+The optional local address base uses standardised CNEFE data from
+[`geocodebr`](https://github.com/ipeaGIT/geocodebr) and
+[`padronizacao_cnefe`](https://github.com/ipeaGIT/padronizacao_cnefe)
+(Ipea/ITpS, MIT licence), built on open data from CNEFE/IBGE.
 
 ---
 
@@ -391,7 +418,7 @@ to enforce route-order matching, reducing spatial ambiguity to direction errors 
 **Versão:** 0.2  
 **Autor:** Diego Camargo  
 **Projeto:** PIBIC DPPG 113/2021  
-**Última atualização:** 2026-05-29
+**Última atualização:** 2026-12-10
 
 ---
 
@@ -418,6 +445,33 @@ ao longo dos traçados das linhas.
 
 O leitor de GTFS é embutido no plugin (`gtfs_reader.py`), adaptado do plugin
 *GTFS Loader* do CTU GeoForAll Lab (GPL v2+). Nenhum plugin externo é necessário.
+
+### Geocodificação de paradas e a base local do CNEFE
+
+Na criação de feeds pelo assistente **Construir GTFS**, os endereços das paradas
+são resolvidos por uma cascata de geocodificação: **Google Geocoding API**
+(opcional, com chave de API) → **Nominatim** (OpenStreetMap) → **Photon**
+(Komoot) → **corretor de nomes de vias via Overpass**.
+
+Para **endereços brasileiros**, a busca pode consultar antes uma **base local
+opcional do CNEFE** (um arquivo `.sqlite` por município configurado em
+*Configurar geocodificação…* e guardado apenas no `QSettings` do QGIS). A base
+local só é usada quando está habilitada, o país da agência é o Brasil (`Brasil`,
+`Brazil`, `BR` ou vazio) e o município e a UF da base coincidem com a
+configuração da agência — endereços fora do Brasil ou sem base correspondente
+seguem direto pela cascata online. Ela opera offline e sem chave de API, informa
+o desvio espacial declarado (`± N m`), resolve acertos com número imediatamente
+sem chamadas de rede e mantém acertos apenas pelo centroide da via como reserva
+caso os provedores online não encontrem nada. A base é gerada em *Configurar
+geocodificação… → Base de endereços do Brasil (CNEFE/IPEA) → Gerar base do
+município…* ou por `scripts/preparar_base_cnefe.py`; o DuckDB só é necessário
+para gerá-la. Para degraus de acerto e limitações, veja
+[GUIA_BASE_CNEFE.md](GUIA_BASE_CNEFE.md).
+
+A base local opcional usa os dados padronizados do CNEFE dos projetos
+[`geocodebr`](https://github.com/ipeaGIT/geocodebr) e
+[`padronizacao_cnefe`](https://github.com/ipeaGIT/padronizacao_cnefe)
+(Ipea/ITpS, licença MIT), baseados em dados abertos do CNEFE/IBGE.
 
 ---
 
