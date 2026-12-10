@@ -27,6 +27,7 @@ repository=https://github.com/d-camargo/sig-bus
 hasProcessingProvider=no
 changelog=
   unreleased
+  - [patch] Docs: README (EN e PT-BR) e DOCUMENTACAO apontam para o guia da base local do CNEFE e creditam Ipea/ITpS e IBGE (#7)
   - [patch] Docs: guia do usuário da base do CNEFE (sig_bus/GUIA_BASE_CNEFE.md), publicado no site em Guias › Base do CNEFE (#6)
   - [minor] CNEFE: o diálogo de configuração avisa quando a base local foi gerada com release antiga dos dados (descrever_base devolve "desatualizada"); a base antiga continua sendo usada (decisão 175)
   - [patch] CNEFE: construir_base aceita a release dos dados e scripts/comparar_releases_cnefe.py compara duas releases antes da troca (decisão 174)
