@@ -12,7 +12,7 @@ qgisMinimumVersion=3.34
 qgisMaximumVersion=4.99
 supportsQt6=True
 description=Carrega dados GTFS e dados de demanda no QGIS para análise de transporte público.
-version=0.8.4
+version=0.9.0
 author=Diego Camargo
 email=diegocamargo.bft@gmail.com
 
@@ -26,12 +26,13 @@ repository=https://github.com/d-camargo/sig-bus
 
 hasProcessingProvider=no
 changelog=
-  unreleased
-  - [patch] Docs: README (EN e PT-BR) e DOCUMENTACAO apontam para o guia da base local do CNEFE e creditam Ipea/ITpS e IBGE (#7)
-  - [patch] Docs: guia do usuário da base do CNEFE (sig_bus/GUIA_BASE_CNEFE.md), publicado no site em Guias › Base do CNEFE (#6)
-  - [minor] CNEFE: o diálogo de configuração avisa quando a base local foi gerada com release antiga dos dados (descrever_base devolve "desatualizada"); a base antiga continua sendo usada (decisão 175)
-  - [patch] CNEFE: construir_base aceita a release dos dados e scripts/comparar_releases_cnefe.py compara duas releases antes da troca (decisão 174)
-  - [patch] CNEFE: base local passa a usar a release v0.5.0 dos dados do Ipea (padronização pelo enderecobr 0.6.1, ~30% menor); VERSAO_ESQUEMA não muda (decisão 175)
+  0.9.0
+  - CNEFE: geocodificação opcional por base local do município (SQLite, sem dependência nova): endereço brasileiro é resolvido offline com tipo de acerto e desvio em metros; fora do Brasil continua Google/OSM; o DuckDB só é preciso para gerar a base (decisões 165-173)
+  - Docs: README (EN e PT-BR) e DOCUMENTACAO apontam para o guia da base local do CNEFE e creditam Ipea/ITpS e IBGE (#7)
+  - Docs: guia do usuário da base do CNEFE (sig_bus/GUIA_BASE_CNEFE.md), publicado no site em Guias › Base do CNEFE (#6)
+  - CNEFE: o diálogo de configuração avisa quando a base local foi gerada com release antiga dos dados (descrever_base devolve "desatualizada"); a base antiga continua sendo usada (decisão 175)
+  - CNEFE: construir_base aceita a release dos dados e scripts/comparar_releases_cnefe.py compara duas releases antes da troca (decisão 174)
+  - CNEFE: base local passa a usar a release v0.5.0 dos dados do Ipea (padronização pelo enderecobr 0.6.1, ~30% menor); VERSAO_ESQUEMA não muda (decisão 175)
 
 # Tags are comma separated with spaces allowed
 tags=python, gtfs, transporte público, demanda, sig
